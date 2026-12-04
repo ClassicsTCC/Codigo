@@ -15,6 +15,7 @@ class CategoriaRepository
         $this->connection = ConnectionFactory::getConnection();
     }
 
+    /** @return Categoria[] */
     public function getCategorias(int $empresaId): array
     {
         $sql = 'SELECT * FROM Categorias WHERE Empresa_ID = :empresa_id ORDER BY Nome_Categoria ASC';
@@ -22,7 +23,10 @@ class CategoriaRepository
         $stmt->bindValue(':empresa_id', $empresaId, PDO::PARAM_INT);
         $stmt->execute();
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(
+            fn(array $categoria) => Categoria::arrayParaObjeto($categoria),
+            $stmt->fetchAll(PDO::FETCH_ASSOC) ?: []
+        );
     }
 
     public function getNomesCategoriasComAtividades(): array
@@ -39,7 +43,7 @@ class CategoriaRepository
         return $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
     }
 
-    public function getCategoria(int $id, int $empresaId)
+    public function getCategoria(int $id, int $empresaId): ?Categoria
     {
         $sql = 'SELECT * FROM Categorias WHERE ID_Categoria = :id AND Empresa_ID = :empresa_id';
         $stmt = $this->connection->prepare($sql);
@@ -47,7 +51,9 @@ class CategoriaRepository
         $stmt->bindValue(':empresa_id', $empresaId, PDO::PARAM_INT);
         $stmt->execute();
 
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        $categoria = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $categoria ? Categoria::arrayParaObjeto($categoria) : null;
     }
 
     public function saveCategoria(Categoria $categoria, int $empresaId): bool

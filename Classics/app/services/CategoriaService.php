@@ -14,6 +14,7 @@ class CategoriaService
         $this->repository = new CategoriaRepository();
     }
 
+    /** @return Categoria[] */
     public function getCategorias(int $empresaId): array
     {
         return $this->repository->getCategorias($empresaId);
@@ -24,7 +25,7 @@ class CategoriaService
         return $this->repository->getNomesCategoriasComAtividades();
     }
 
-    public function getCategoria(int $id, int $empresaId)
+    public function getCategoria(int $id, int $empresaId): ?Categoria
     {
         return $this->repository->getCategoria($id, $empresaId);
     }

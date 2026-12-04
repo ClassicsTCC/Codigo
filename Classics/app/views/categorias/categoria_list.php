@@ -54,14 +54,14 @@ if(!isset($_SESSION['empresa_logada'])){
                             <?php if (!empty($lista)): ?>
                                 <?php foreach ($lista as $categoria): ?>
                                     <tr>
-                                        <td class="px-4 py-3 align-middle"><?= $categoria['ID_Categoria'] ?></td>
-                                        <td class="px-4 py-3 align-middle"><?= htmlspecialchars($categoria['Nome_Categoria'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td class="px-4 py-3 align-middle"><?= $categoria->getIdCategoria() ?></td>
+                                        <td class="px-4 py-3 align-middle"><?= htmlspecialchars((string) $categoria->getNomeCategoria(), ENT_QUOTES, 'UTF-8') ?></td>
                                         <td class="px-4 py-3 align-middle text-end">
-                                            <a href="<?= URL_BASE ?>/categoria/editar?id=<?= $categoria['ID_Categoria'] ?>" class="btn btn-sm btn-outline-primary">
+                                            <a href="<?= URL_BASE ?>/categoria/editar?id=<?= $categoria->getIdCategoria() ?>" class="btn btn-sm btn-outline-primary">
                                                 <i class="bi bi-pencil"></i> Editar
                                             </a>
                                             <form action="<?= URL_BASE ?>/categoria/excluir" method="POST" class="d-inline m-0" onsubmit="return confirm('Deseja excluir esta categoria?')">
-                                                <input type="hidden" name="id" value="<?= (int) $categoria['ID_Categoria'] ?>">
+                                                <input type="hidden" name="id" value="<?= $categoria->getIdCategoria() ?>">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">
                                                     <i class="bi bi-trash"></i> Excluir
                                                 </button>

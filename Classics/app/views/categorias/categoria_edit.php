@@ -4,8 +4,8 @@ if(!isset($_SESSION['empresa_logada'])){
 	exit();
 }
 
-$idCategoria = (int) ($categoria['ID_Categoria'] ?? 0);
-$nomeCategoria = (string) ($categoria['Nome_Categoria'] ?? '');
+$idCategoria = $categoria->getIdCategoria();
+$nomeCategoria = (string) $categoria->getNomeCategoria();
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
