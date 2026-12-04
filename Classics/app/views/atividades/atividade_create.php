@@ -73,8 +73,8 @@ $bloquearSemCategoria = empty($categorias) && !$adminCadastrando;
                                 <select class="form-select <?= isset($erros['categoria_id']) ? 'is-invalid' : '' ?>" id="categoria_id" name="categoria_id" <?= $adminCadastrando ? '' : 'required' ?> <?= empty($categorias) ? 'disabled' : '' ?>>
                                     <option value="">Selecione uma categoria</option>
                                     <?php foreach ($categorias as $categoria): ?>
-                                        <option value="<?= (int) $categoria['ID_Categoria'] ?>" <?= (int) $categoria['ID_Categoria'] === $atividadeCategoriaId ? 'selected' : '' ?>>
-                                            <?= htmlspecialchars($categoria['Nome_Categoria'], ENT_QUOTES, 'UTF-8') ?>
+                                        <option value="<?= $categoria->getIdCategoria() ?>" <?= $categoria->getIdCategoria() === $atividadeCategoriaId ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars((string) $categoria->getNomeCategoria(), ENT_QUOTES, 'UTF-8') ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
