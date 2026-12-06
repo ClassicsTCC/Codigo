@@ -69,7 +69,7 @@ class EmpresaRepository {
         $stmt->bindValue(':senha', password_hash($empresa->getSenha(), PASSWORD_BCRYPT));
         $stmt->bindValue(':status', $empresa->getStatus());
 
-        return $stmt->execute();
+        return $this->executarSemDuplicar($stmt);
     }
 
     public function deleteEmpresa(int $id) {
@@ -91,7 +91,7 @@ class EmpresaRepository {
         $stmt->bindValue(':status', $empresa->getStatus());
         $stmt->bindValue(':id', $empresa->getIdEmpresa());
 
-        return $stmt->execute();
+        return $this->executarSemDuplicar($stmt);
     }
 
     // Painel do administrador: empresas de um status, das mais recentes para as mais antigas
@@ -186,5 +186,18 @@ class EmpresaRepository {
             return false;
         }
     }
-}
 
+    // Erro 1062 do MySQL: o UNIQUE do e-mail barrou a gravação (cadastro duplicado)
+    private function executarSemDuplicar(\PDOStatement $stmt): bool
+    {
+        try {
+            return $stmt->execute();
+        } catch (\PDOException $e) {
+            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                return false;
+            }
+
+            throw $e;
+        }
+    }
+}

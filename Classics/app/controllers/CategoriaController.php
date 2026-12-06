@@ -92,7 +92,7 @@ class CategoriaController extends Controller
 		$erro = $this->validarNome($nomeCategoria);
 		if ($erro !== null) {
 			$this->view('categorias/categoria_edit', [
-				'categoria' => new Categoria($id, $nomeCategoria, $empresaId),
+				'categoria' => ['ID_Categoria' => $id, 'Nome_Categoria' => $nomeCategoria],
 				'erro' => $erro
 			]);
 			return;

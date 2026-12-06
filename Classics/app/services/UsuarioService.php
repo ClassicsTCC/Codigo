@@ -2,6 +2,7 @@
 
 namespace app\services;
 
+use app\database\TravaEmail;
 use app\models\Usuario;
 use app\repositories\EmpresaRepository;
 use app\repositories\UsuarioRepository;
@@ -27,11 +28,14 @@ class UsuarioService
         $emailNormalizado = $this->normalizarEmail($usuario->getEmail());
         $usuario->setEmail($emailNormalizado);
 
-        if ($this->repository->hasEmail($emailNormalizado) || $this->empresaRepository->hasEmail($emailNormalizado)) {
-            return false;
-        }
+        // Verificação e gravação travadas pelo e-mail: evita duplicar com um cadastro simultâneo
+        return TravaEmail::executar($emailNormalizado, function () use ($usuario, $emailNormalizado) {
+            if ($this->repository->hasEmail($emailNormalizado) || $this->empresaRepository->hasEmail($emailNormalizado)) {
+                return false;
+            }
 
-        return $this->repository->saveUsuario($usuario);
+            return $this->repository->saveUsuario($usuario);
+        });
     }
 
     public function getUsuarioById(int $id)
@@ -44,14 +48,16 @@ class UsuarioService
         $emailNormalizado = $this->normalizarEmail($usuario->getEmail());
         $usuario->setEmail($emailNormalizado);
 
-        if (
-            $this->repository->hasEmail($emailNormalizado, $usuario->getIdUsuario()) ||
-            $this->empresaRepository->hasEmail($emailNormalizado)
-        ) {
-            return false;
-        }
+        return TravaEmail::executar($emailNormalizado, function () use ($usuario, $emailNormalizado) {
+            if (
+                $this->repository->hasEmail($emailNormalizado, $usuario->getIdUsuario()) ||
+                $this->empresaRepository->hasEmail($emailNormalizado)
+            ) {
+                return false;
+            }
 
-        return $this->repository->updateUsuario($usuario);
+            return $this->repository->updateUsuario($usuario);
+        });
     }
 
     public function deleteUsuario(int $id): bool

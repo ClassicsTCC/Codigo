@@ -20,7 +20,7 @@ class UsuarioRepository
     public function getUsuarios(): array
     {
         // A senha não é carregada na listagem
-        $sql = "SELECT ID_Usuario, Nome, Email, CPF, Telefone, Idade, Tipo_usuario, Foto FROM Usuario ORDER BY Nome";
+        $sql = "SELECT ID_Usuario, Nome, Email, CPF, Telefone, Data_Nascimento, Tipo_usuario, Foto FROM Usuario ORDER BY Nome";
         $stmt = $this->connection->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -28,22 +28,22 @@ class UsuarioRepository
 
     public function saveUsuario(Usuario $usuario): bool
     {
-        $sql = "INSERT INTO Usuario (nome, email, cpf, telefone, idade, tipo_usuario, senha, foto) VALUES (:nome, :email, :cpf, :telefone, :idade, :tipo_usuario, :senha, :foto)";
+        $sql = "INSERT INTO Usuario (nome, email, cpf, telefone, data_nascimento, tipo_usuario, senha, foto) VALUES (:nome, :email, :cpf, :telefone, :data_nascimento, :tipo_usuario, :senha, :foto)";
         $stmt = $this->connection->prepare($sql);
         $stmt->bindValue(':nome', $usuario->getNome());
         $stmt->bindValue(':email', $usuario->getEmail());
         $stmt->bindValue(':cpf', $usuario->getCpf());
         $stmt->bindValue(':telefone', $usuario->getTelefone());
-        $stmt->bindValue(':idade', $usuario->getIdade());
+        $stmt->bindValue(':data_nascimento', $usuario->getDataNascimento());
         $stmt->bindValue(':tipo_usuario', $usuario->getTipoUsuario());
         $stmt->bindValue(':senha', password_hash($usuario->getSenha(), PASSWORD_BCRYPT));
         $stmt->bindValue(':foto', $usuario->getFoto());        
-        return $stmt->execute();
+        return $this->executarSemDuplicar($stmt);
     }
 
     public function getUsuarioById(int $id)
     {
-        $sql = "SELECT ID_Usuario, Nome, Email, CPF, Telefone, Idade, Tipo_usuario, Foto FROM Usuario WHERE ID_Usuario = :id";
+        $sql = "SELECT ID_Usuario, Nome, Email, CPF, Telefone, Data_Nascimento, Tipo_usuario, Foto FROM Usuario WHERE ID_Usuario = :id";
         $stmt = $this->connection->prepare($sql);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -61,7 +61,8 @@ class UsuarioRepository
             'email' => $row['Email'],
             'cpf' => $row['CPF'],
             'telefone' => $row['Telefone'],
-            'idade' => $row['Idade'],
+            'data_nascimento' => $row['Data_Nascimento'],
+            'idade' => Usuario::calcularIdade($row['Data_Nascimento']),
             'tipo_usuario' => $row['Tipo_usuario'],
             'foto' => $row['Foto']
         ];
@@ -107,7 +108,7 @@ class UsuarioRepository
     public function updateUsuario(Usuario $usuario): bool
     {
         $atualizarSenha = trim($usuario->getSenha()) !== '';
-        $sql = "UPDATE Usuario SET nome = :nome, email = :email, cpf = :cpf, telefone = :telefone, idade = :idade, tipo_usuario = :tipo_usuario, foto = :foto";
+        $sql = "UPDATE Usuario SET nome = :nome, email = :email, cpf = :cpf, telefone = :telefone, data_nascimento = :data_nascimento, tipo_usuario = :tipo_usuario, foto = :foto";
         if ($atualizarSenha) {
             $sql .= ", senha = :senha";
         }
@@ -118,14 +119,14 @@ class UsuarioRepository
         $stmt->bindValue(':email', $usuario->getEmail());
         $stmt->bindValue(':cpf', $usuario->getCpf());
         $stmt->bindValue(':telefone', $usuario->getTelefone());
-        $stmt->bindValue(':idade', $usuario->getIdade());
+        $stmt->bindValue(':data_nascimento', $usuario->getDataNascimento());
         $stmt->bindValue(':tipo_usuario', $usuario->getTipoUsuario());
         $stmt->bindValue(':foto', $usuario->getFoto());
         if ($atualizarSenha) {
             $stmt->bindValue(':senha', password_hash($usuario->getSenha(), PASSWORD_BCRYPT));
         }
         $stmt->bindValue(':id', $usuario->getIdUsuario());
-        return $stmt->execute();
+        return $this->executarSemDuplicar($stmt);
     }
 
     // Exclui o usuário com agendamentos, avaliações, favoritos e notificações.
@@ -182,5 +183,19 @@ class UsuarioRepository
         $stmt->execute();
 
         return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+    }
+
+    // Erro 1062 do MySQL: o UNIQUE do e-mail barrou a gravação (cadastro duplicado)
+    private function executarSemDuplicar(\PDOStatement $stmt): bool
+    {
+        try {
+            return $stmt->execute();
+        } catch (\PDOException $e) {
+            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                return false;
+            }
+
+            throw $e;
+        }
     }
 }

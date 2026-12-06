@@ -120,12 +120,12 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="idade" class="form-label">Idade</label>
-                        <input type="number" class="form-control<?= isset($errosUsuario['idade']) ? ' is-invalid' : '' ?>" id="idade" name="idade" min="<?= \app\helpers\Validador::IDADE_MINIMA ?>" max="<?= \app\helpers\Validador::IDADE_MAXIMA ?>" required
-                            value="<?= htmlspecialchars((string) ($usuario['idade'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                        <label for="data_nascimento" class="form-label">Data de nascimento</label>
+                        <input type="date" class="form-control<?= isset($errosUsuario['data_nascimento']) ? ' is-invalid' : '' ?>" id="data_nascimento" name="data_nascimento" min="<?= \app\helpers\Validador::dataNascimentoMinima() ?>" max="<?= \app\helpers\Validador::dataNascimentoMaxima() ?>" required
+                            value="<?= htmlspecialchars((string) ($usuario['data_nascimento'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                         <div class="form-text">É preciso ter pelo menos 18 anos.</div>
-                        <?php if (isset($errosUsuario['idade'])): ?>
-                        <div class="text-danger small"><?= htmlspecialchars($errosUsuario['idade'], ENT_QUOTES, 'UTF-8') ?></div>
+                        <?php if (isset($errosUsuario['data_nascimento'])): ?>
+                        <div class="text-danger small"><?= htmlspecialchars($errosUsuario['data_nascimento'], ENT_QUOTES, 'UTF-8') ?></div>
                         <?php endif; ?>
                     </div>
 

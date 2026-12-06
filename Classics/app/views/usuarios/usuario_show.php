@@ -81,7 +81,16 @@
                                 <div class="col-sm-6">
                                     <div class="cl-info-tile">
                                         <i class="bi bi-cake2"></i>
-                                        <div><small>Idade</small><?= htmlspecialchars((string) ($usuario['idade'] ?? ''), ENT_QUOTES, 'UTF-8') ?> anos</div>
+                                        <?php
+                                        $dataNascimento = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) ($usuario['data_nascimento'] ?? ''));
+                                        $idadeUsuario = $usuario['idade'] ?? null;
+                                        ?>
+                                        <div>
+                                            <small>Idade</small><?= $idadeUsuario !== null ? (int) $idadeUsuario . ' anos' : '-' ?>
+                                            <?php if ($dataNascimento): ?>
+                                                <span class="text-muted">(nascimento: <?= $dataNascimento->format('d/m/Y') ?>)</span>
+                                            <?php endif; ?>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

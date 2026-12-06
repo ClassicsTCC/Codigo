@@ -26,7 +26,7 @@ class UsuarioController extends Controller
         $email  = trim((string) ($_POST['email'] ?? ''));
         $cpf   = $_POST['cpf'] ?? '';
         $telefone = $_POST['telefone'] ?? '';
-        $idade = trim((string) ($_POST['idade'] ?? ''));
+        $dataNascimento = trim((string) ($_POST['data_nascimento'] ?? ''));
         $senha  = (string) ($_POST['senha'] ?? '');
         $cadastroPublico = isset($_POST['cadastro_publico']);
 
@@ -42,7 +42,7 @@ class UsuarioController extends Controller
         $validador->email('email', $email);
         $validador->cpf('cpf', $cpf);
         $validador->telefone('telefone', $telefone);
-        $validador->idade('idade', $idade);
+        $validador->dataNascimento('data_nascimento', $dataNascimento);
         $validador->senha('senha', $senha);
         $validador->confirmacaoSenha('confirmar_senha', $senha, $_POST['confirmar_senha'] ?? '');
 
@@ -58,8 +58,8 @@ class UsuarioController extends Controller
 
 
         //Salvar
-        // Ordem do construtor: id, nome, email, cpf, telefone, idade, tipo_usuario, foto, senha
-        $usuario = new Usuario(0, $nomeUsuario, $email, $cpf, $telefone, $idade, $tipo_usuario, '', $senha);
+        // Ordem do construtor: id, nome, email, cpf, telefone, data_nascimento, tipo_usuario, foto, senha
+        $usuario = new Usuario(0, $nomeUsuario, $email, $cpf, $telefone, $dataNascimento, $tipo_usuario, '', $senha);
 
         if ($this->service->saveUsuario($usuario)) {
             $this->redirect(URL_BASE);
@@ -118,7 +118,7 @@ class UsuarioController extends Controller
         $validador->email('email', $email);
         $validador->cpf('cpf', $_POST['cpf'] ?? '');
         $validador->telefone('telefone', $_POST['telefone'] ?? '');
-        $validador->idade('idade', $_POST['idade'] ?? '');
+        $validador->dataNascimento('data_nascimento', $_POST['data_nascimento'] ?? '');
         // Senha em branco mantém a atual; senha nova precisa seguir a regra
         $validador->senha('senha', $_POST['senha'] ?? '', false);
         if ($validador->temErros()) {
@@ -140,14 +140,14 @@ class UsuarioController extends Controller
         $novaFoto = $resultadoUpload['foto'];
         $fotoParaSalvar = $novaFoto ?? $fotoAtual;
 
-        // Ordem do construtor: id, nome, email, cpf, telefone, idade, tipo_usuario, foto, senha
+        // Ordem do construtor: id, nome, email, cpf, telefone, data_nascimento, tipo_usuario, foto, senha
         $usuario = new Usuario(
             $id,
             trim((string) ($_POST['nomeUsuario'] ?? '')),
             trim((string) ($_POST['email'] ?? '')),
             $_POST['cpf'] ?? '',
             $_POST['telefone'] ?? '',
-            trim((string) ($_POST['idade'] ?? '')),
+            trim((string) ($_POST['data_nascimento'] ?? '')),
             // O tipo de usuário não pode ser alterado pelo próprio usuário
             (string) ($usuarioAtual['tipo_usuario'] ?? 'user'),
             $fotoParaSalvar,
@@ -200,7 +200,7 @@ class UsuarioController extends Controller
             'email' => trim((string) ($_POST['email'] ?? '')),
             'cpf' => $_POST['cpf'] ?? '',
             'telefone' => $_POST['telefone'] ?? '',
-            'idade' => $_POST['idade'] ?? '',
+            'data_nascimento' => $_POST['data_nascimento'] ?? '',
             'tipo_usuario' => $_POST['tipo_usuario'] ?? 'user',
             'foto' => $foto
         ];

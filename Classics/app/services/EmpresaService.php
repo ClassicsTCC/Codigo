@@ -2,6 +2,7 @@
 
 namespace app\services;
 
+use app\database\TravaEmail;
 use app\models\Empresa;
 use app\repositories\AgendamentoRepository;
 use app\repositories\EmpresaRepository;
@@ -44,11 +45,16 @@ class EmpresaService {
         $emailNormalizado = $this->normalizarEmail((string) $empresa->getEmail());
         $empresa->setEmail($emailNormalizado);
 
-        if ($this->repository->hasEmail($emailNormalizado) || $this->usuarioRepository->hasEmail($emailNormalizado)) {
-            return false;
-        }
+        // Verificação e gravação travadas pelo e-mail: evita duplicar com um cadastro simultâneo
+        $salva = TravaEmail::executar($emailNormalizado, function () use ($empresa, $emailNormalizado) {
+            if ($this->repository->hasEmail($emailNormalizado) || $this->usuarioRepository->hasEmail($emailNormalizado)) {
+                return false;
+            }
 
-        if (!$this->repository->saveEmpresa($empresa)) {
+            return $this->repository->saveEmpresa($empresa);
+        });
+
+        if (!$salva) {
             return false;
         }
 
@@ -173,18 +179,20 @@ class EmpresaService {
         $emailNormalizado = $this->normalizarEmail((string) $empresa->getEmail());
         $empresa->setEmail($emailNormalizado);
 
-        if (
-            $this->repository->hasEmail($emailNormalizado, $empresa->getIdEmpresa()) ||
-            $this->usuarioRepository->hasEmail($emailNormalizado)
-        ) {
-            return false;
-        }
-
         // Senha em branco mantém a atual; senha nova é gravada criptografada (RNF04)
         $novaSenha = (string) $empresa->getSenha();
         $empresa->setSenha($novaSenha === '' ? (string) ($empresaAtual['Senha'] ?? '') : password_hash($novaSenha, PASSWORD_BCRYPT));
 
-        return $this->repository->updateEmpresa($empresa);
+        return TravaEmail::executar($emailNormalizado, function () use ($empresa, $emailNormalizado) {
+            if (
+                $this->repository->hasEmail($emailNormalizado, $empresa->getIdEmpresa()) ||
+                $this->usuarioRepository->hasEmail($emailNormalizado)
+            ) {
+                return false;
+            }
+
+            return $this->repository->updateEmpresa($empresa);
+        });
     }
 
     private function normalizarStatus(string $status): string

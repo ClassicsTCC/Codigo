@@ -6,7 +6,7 @@ CREATE TABLE Usuario (
     Email VARCHAR(255) UNIQUE, 
     CPF VARCHAR(14), 
     Telefone VARCHAR(20), 
-    Idade INT, 
+    Data_Nascimento DATE, 
     Tipo_usuario VARCHAR(50), 
     Senha VARCHAR(255), 
     Foto VARCHAR(255)

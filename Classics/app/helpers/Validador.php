@@ -135,22 +135,39 @@ class Validador {
         return $this;
     }
 
-    // Idade obrigatória, só números inteiros, de 18 a 120 anos.
-    // Valida o texto antes de converter: um número enorme não pode virar inteiro no PHP.
-    public function idade(string $campo, mixed $valor): self
+    // Data de nascimento obrigatória, no formato AAAA-MM-DD (o do campo de data),
+    // que dê uma idade de 18 a 120 anos na data de hoje.
+    public function dataNascimento(string $campo, mixed $valor): self
     {
-        $idade = trim((string) ($valor ?? ''));
+        $data = trim((string) ($valor ?? ''));
 
-        if ($idade === '') {
-            $this->erros[$campo] = 'Informe a idade.';
+        if ($data === '') {
+            $this->erros[$campo] = 'Informe a data de nascimento.';
             return $this;
         }
 
-        if (!preg_match('/^\d{1,3}$/', $idade) || (int) $idade < self::IDADE_MINIMA || (int) $idade > self::IDADE_MAXIMA) {
-            $this->erros[$campo] = 'Informe uma idade válida: é preciso ter entre ' . self::IDADE_MINIMA . ' e ' . self::IDADE_MAXIMA . ' anos.';
+        $idade = \app\models\Usuario::calcularIdade($data);
+        if ($idade === null || $data > date('Y-m-d')) {
+            $this->erros[$campo] = 'Informe uma data de nascimento válida.';
+            return $this;
+        }
+
+        if ($idade < self::IDADE_MINIMA || $idade > self::IDADE_MAXIMA) {
+            $this->erros[$campo] = 'É preciso ter entre ' . self::IDADE_MINIMA . ' e ' . self::IDADE_MAXIMA . ' anos.';
         }
 
         return $this;
+    }
+
+    // Limites do campo de data: quem nasceu depois da máxima tem menos de 18 anos
+    public static function dataNascimentoMaxima(): string
+    {
+        return date('Y-m-d', strtotime('-' . self::IDADE_MINIMA . ' years'));
+    }
+
+    public static function dataNascimentoMinima(): string
+    {
+        return date('Y-m-d', strtotime('-' . (self::IDADE_MAXIMA + 1) . ' years +1 day'));
     }
 
     public function confirmacaoSenha(string $campo, mixed $senha, mixed $confirmacao): self

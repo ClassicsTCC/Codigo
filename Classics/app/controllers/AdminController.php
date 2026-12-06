@@ -194,7 +194,7 @@ class AdminController extends Controller
             'email' => trim((string) ($_POST['email'] ?? '')),
             'cpf' => trim((string) ($_POST['cpf'] ?? '')),
             'telefone' => trim((string) ($_POST['telefone'] ?? '')),
-            'idade' => trim((string) ($_POST['idade'] ?? '')),
+            'data_nascimento' => trim((string) ($_POST['data_nascimento'] ?? '')),
             // Só o administrador escolhe o tipo: cliente ou outro administrador
             'tipo_usuario' => (string) ($_POST['tipo_usuario'] ?? 'user') === 'admin' ? 'admin' : 'user'
         ];
@@ -206,7 +206,7 @@ class AdminController extends Controller
         $validador->email('email', $dados['email']);
         $validador->cpf('cpf', $dados['cpf']);
         $validador->telefone('telefone', $dados['telefone']);
-        $validador->idade('idade', $dados['idade']);
+        $validador->dataNascimento('data_nascimento', $dados['data_nascimento']);
         $validador->senha('senha', $senha);
 
         if ($validador->temErros()) {
@@ -214,14 +214,14 @@ class AdminController extends Controller
             return;
         }
 
-        // Ordem do construtor: id, nome, email, cpf, telefone, idade, tipo_usuario, foto, senha
+        // Ordem do construtor: id, nome, email, cpf, telefone, data_nascimento, tipo_usuario, foto, senha
         $usuario = new Usuario(
             0,
             $dados['nomeUsuario'],
             $dados['email'],
             $dados['cpf'],
             $dados['telefone'],
-            $dados['idade'],
+            $dados['data_nascimento'],
             $dados['tipo_usuario'],
             '',
             $senha
@@ -270,7 +270,7 @@ class AdminController extends Controller
             'email' => trim((string) ($_POST['email'] ?? '')),
             'cpf' => trim((string) ($_POST['cpf'] ?? '')),
             'telefone' => trim((string) ($_POST['telefone'] ?? '')),
-            'idade' => trim((string) ($_POST['idade'] ?? '')),
+            'data_nascimento' => trim((string) ($_POST['data_nascimento'] ?? '')),
             // O tipo do usuário não é alterado pelo painel
             'tipo_usuario' => (string) ($usuarioAtual['tipo_usuario'] ?? 'user'),
             'foto' => (string) ($usuarioAtual['foto'] ?? '')
@@ -282,7 +282,7 @@ class AdminController extends Controller
         $validador->email('email', $dados['email']);
         $validador->cpf('cpf', $dados['cpf']);
         $validador->telefone('telefone', $dados['telefone']);
-        $validador->idade('idade', $dados['idade']);
+        $validador->dataNascimento('data_nascimento', $dados['data_nascimento']);
 
         // Senha em branco mantém a atual; senha nova precisa seguir a regra
         $validador->senha('senha', $_POST['senha'] ?? '', false);
@@ -292,14 +292,14 @@ class AdminController extends Controller
             return;
         }
 
-        // Ordem do construtor: id, nome, email, cpf, telefone, idade, tipo_usuario, foto, senha
+        // Ordem do construtor: id, nome, email, cpf, telefone, data_nascimento, tipo_usuario, foto, senha
         $usuario = new Usuario(
             $id,
             $dados['nomeUsuario'],
             $dados['email'],
             $dados['cpf'],
             $dados['telefone'],
-            $dados['idade'],
+            $dados['data_nascimento'],
             $dados['tipo_usuario'],
             $dados['foto'],
             // Senha em branco mantém a atual

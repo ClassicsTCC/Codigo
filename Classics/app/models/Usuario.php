@@ -11,20 +11,20 @@ class Usuario
     private string $email;
     private string $cpf;
     private string $telefone;
-    private string $idade;
+    private string $data_nascimento;
     private string $tipo_usuario;
     private string $foto;
     private string $senha;
     private DateTimeImmutable $criadoEm;
 
     public function __construct(int $id = 0, string $nome = '', ?string $email = null, ?string $cpf = null, ?
-    string $telefone = null, ?string $idade = null, ?string $tipo_usuario = null, ?string $foto = null, ?string $senha = null){
+    string $telefone = null, ?string $data_nascimento = null, ?string $tipo_usuario = null, ?string $foto = null, ?string $senha = null){
         $this->id_usuario = $id;
         $this->nome = $nome;
         $this->email = $email ?? '';
         $this->cpf = $cpf ?? '';
         $this->telefone = $telefone ?? '';
-        $this->idade = $idade ?? '';
+        $this->data_nascimento = $data_nascimento ?? '';
         $this->tipo_usuario = $tipo_usuario ?? '';
         $this->foto = $foto ?? '';
         $this->senha = $senha ?? '';
@@ -91,17 +91,34 @@ class Usuario
         return $this;
     }
 
-    public function getIdade(): int
+    // Data no formato do banco (AAAA-MM-DD) ou null quando não informada
+    public function getDataNascimento(): ?string
     {
-        // O valor chega como texto do formulário; a validação garante que é um número de 18 a 120
-        return (int) $this->idade;
+        return $this->data_nascimento !== '' ? $this->data_nascimento : null;
     }
 
-    public function setIdade(int $idade): self
+    public function setDataNascimento(?string $data_nascimento): self
     {
-        $this->idade = $idade;
+        $this->data_nascimento = $data_nascimento ?? '';
 
         return $this;
+    }
+
+    // A idade não é gravada: é calculada a partir da data de nascimento
+    public function getIdade(): ?int
+    {
+        return self::calcularIdade($this->getDataNascimento());
+    }
+
+    // Idade em anos completos na data de hoje; null se a data não for válida
+    public static function calcularIdade(?string $dataNascimento): ?int
+    {
+        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) $dataNascimento);
+        if ($data === false || $data->format('Y-m-d') !== $dataNascimento) {
+            return null;
+        }
+
+        return $data->diff(new \DateTimeImmutable('today'))->y;
     }
 
     public function getTipoUsuario(): string
@@ -160,7 +177,7 @@ class Usuario
             $usuario['Email'],
             $usuario['CPF'],
             $usuario['Telefone'],
-            $usuario['Idade'],
+            $usuario['Data_Nascimento'] ?? null,
             $usuario['Tipo_usuario'],
             $usuario['Foto'],
             $usuario['Senha']

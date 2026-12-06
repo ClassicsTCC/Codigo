@@ -115,7 +115,7 @@ class AtividadeController extends Controller {
 			$categoriaValida = false;
 
 			foreach ($categorias as $categoria) {
-				if ($categoria->getIdCategoria() === $categoriaId) {
+				if ((int) ($categoria['ID_Categoria'] ?? 0) === $categoriaId) {
 					$categoriaValida = true;
 					break;
 				}
@@ -263,7 +263,7 @@ class AtividadeController extends Controller {
 			$categoriaValida = false;
 
 			foreach ($categorias as $categoria) {
-				if ($categoria->getIdCategoria() === $categoriaId) {
+				if ((int) ($categoria['ID_Categoria'] ?? 0) === $categoriaId) {
 					$categoriaValida = true;
 					break;
 				}

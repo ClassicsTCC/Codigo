@@ -27,4 +27,4 @@ define('DB_HOST', 'localhost');
 define('DB_NAME', 'Classics');
 
 define('DB_USER', 'root');
-define('DB_PASS', 'bancodedados');
+define('DB_PASS', '');
